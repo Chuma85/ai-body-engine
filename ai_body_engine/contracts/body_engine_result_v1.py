@@ -11,6 +11,7 @@ from typing import Any, Protocol
 
 CONTRACT_VERSION = "body-engine-result/1.0.0"
 ENGINE_VERSION = "abe-contract-alignment/1.0.0"
+TAXONOMY_VERSION = "canonical-measurement/1.0.0"
 
 
 class ContractValidationError(ValueError):
@@ -372,7 +373,7 @@ class BodyEngineResultV1:
     comparisonEvidence: tuple[ComparisonEvidence, ...] = ()
     requestId: str = ""
     executionId: str = ""
-    taxonomyVersion: str = "canonical-measurement/1.0.0"
+    taxonomyVersion: str = TAXONOMY_VERSION
     status: str = "SUCCESS"
     diagnostics: dict[str, Any] = field(default_factory=dict)
     inputEvidenceSummary: dict[str, Any] = field(default_factory=dict)
@@ -438,9 +439,12 @@ class BodyEngineResultV1:
                 )
             calibrated = support.calibratedConfidence
             if calibrated.calibrated:
-                metadata = calibration_by_version.get(
-                    calibrated.calibrationMetadataVersion
-                )
+                metadata_version = calibrated.calibrationMetadataVersion
+                if metadata_version is None:
+                    raise ContractValidationError(
+                        "calibrated confidence has no metadata version"
+                    )
+                metadata = calibration_by_version.get(metadata_version)
                 if metadata is None:
                     raise ContractValidationError(
                         "calibrated confidence has no matching metadata"

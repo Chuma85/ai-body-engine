@@ -6,6 +6,9 @@
   "required": ["contractVersion", "requestId", "executionId", "operatingMode", "engineVersion", "modelVersion", "taxonomyVersion", "startedAt", "completedAt", "processingDurationMs", "status", "measurements", "globalConfidence", "warnings", "diagnostics", "inputEvidenceSummary", "canonicalEffect", "requiresHumanDecision", "customerVisible", "trainingEligible", "calibrationMetadata"],
   "properties": {
     "contractVersion": {"const": "body-engine-result/1.0.0"},
+    "taxonomyVersion": {"const": "canonical-measurement/1.0.0"},
+    "engineVersion": {"type": "string", "minLength": 1},
+    "modelVersion": {"type": "string", "minLength": 1},
     "operatingMode": {"enum": ["OFFLINE_RESEARCH", "SHADOW", "ASSISTED_REVIEW", "HYBRID", "PRIMARY", "FALLBACK"]},
     "datasetClassification": {"enum": ["SYNTHETIC_RESEARCH", "INTERNAL_QA", "SANDBOX", "EVALUATION_ONLY", "APPROVED_PRODUCTION_TRAINING", "PRODUCTION_INFERENCE_NOT_TRAINING_AUTHORIZED"]},
     "trainingEligible": {"type": "boolean"},

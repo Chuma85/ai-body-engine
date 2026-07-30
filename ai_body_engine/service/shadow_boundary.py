@@ -28,11 +28,11 @@ from ai_body_engine.contracts.body_engine_result_v1 import (
     MeasurementStatus,
     OperatingMode,
     Provenance,
+    TAXONOMY_VERSION,
     ValidationStatus,
     resolve_measurement_key,
 )
 
-TAXONOMY_VERSION = "canonical-measurement/1.0.0"
 ENGINE_VERSION = "phase-7a-shadow-boundary/1.0.0"
 FIXTURE_MODEL_VERSION = "deterministic-synthetic-fixture/1.0.0"
 MAX_REQUEST_BYTES = 32_768

@@ -9,6 +9,7 @@ from ai_body_engine.contracts.body_engine_result_v1 import (
     DatasetClassification,
     ENGINE_VERSION,
     OperatingMode,
+    TAXONOMY_VERSION,
 )
 
 from .comparator import (
@@ -22,7 +23,6 @@ from .serializer import deterministic_hash
 
 
 COMPARISON_VERSION = "shadow-comparison/1.0.0"
-TAXONOMY_VERSION = "tailormade-canonical-taxonomy/1.0.0"
 
 
 @dataclass(frozen=True)

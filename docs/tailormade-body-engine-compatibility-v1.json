@@ -1,0 +1,99 @@
+{
+  "abstentionCodes": [
+    "INSUFFICIENT_IMAGE_EVIDENCE",
+    "UNSUPPORTED_MEASUREMENT",
+    "OUT_OF_DISTRIBUTION_INPUT",
+    "TAXONOMY_MISMATCH",
+    "LOW_CONFIDENCE",
+    "MODEL_DISAGREEMENT",
+    "INVALID_BODY_ORIENTATION",
+    "QUALITY_GATE_FAILURE"
+  ],
+  "activeOperatingModes": [
+    "OFFLINE_RESEARCH"
+  ],
+  "authority": {
+    "autoPromoted": false,
+    "canonicalEffect": false,
+    "customerVisible": false,
+    "deployed": false,
+    "requiresHumanDecision": true,
+    "runtimeModeChanged": false,
+    "trainingEligible": false
+  },
+  "compatibilityHash": "sha256:e8e187959794917d148366b699c6fb456510c313c440591affd4fbe6c957f3fe",
+  "compatibilityVersion": "tailormade-body-engine-compatibility/1.0.0",
+  "contractVersion": "body-engine-result/1.0.0",
+  "declaredOperatingModes": [
+    "OFFLINE_RESEARCH",
+    "SHADOW",
+    "ASSISTED_REVIEW",
+    "HYBRID",
+    "PRIMARY",
+    "FALLBACK"
+  ],
+  "defaultOperatingMode": "OFFLINE_RESEARCH",
+  "evidenceReference": {
+    "allowedKinds": [
+      "LOCAL_FIXTURE",
+      "PRIVATE_SIGNED_REFERENCE",
+      "DERIVED_FEATURES"
+    ],
+    "format": "^(fixture|private|derived):[A-Za-z0-9][A-Za-z0-9._:/-]{2,190}$",
+    "frontAndSideRequired": true,
+    "publicUrlsAllowed": false
+  },
+  "executionRequestSchemaVersion": "shadow-execution-request-v1.schema.json",
+  "failureCodes": [
+    "INVALID_AUTHORIZATION",
+    "EXPIRED_REQUEST",
+    "REPLAYED_REQUEST",
+    "INVALID_IMAGE_REFERENCE",
+    "MISSING_FRONT_IMAGE",
+    "MISSING_SIDE_IMAGE",
+    "UNSUPPORTED_TAXONOMY",
+    "UNSUPPORTED_MEASUREMENT",
+    "MODEL_UNAVAILABLE",
+    "MODEL_TIMEOUT",
+    "INSUFFICIENT_EVIDENCE",
+    "LOW_CONFIDENCE_OUTPUT",
+    "INTERNAL_EXECUTION_FAILURE",
+    "INVALID_REQUEST"
+  ],
+  "idempotency": {
+    "changedReplay": "REJECTED",
+    "keyFormat": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$",
+    "required": true,
+    "scope": "AUTHENTICATED_CALLER_AND_KEY"
+  },
+  "privacyExclusions": [
+    "CREDENTIALS",
+    "SECRETS",
+    "AUTH_TOKENS",
+    "API_KEYS",
+    "RAW_IMAGE_BYTES",
+    "PUBLIC_OR_SIGNED_URLS",
+    "LOCAL_FILESYSTEM_PATHS",
+    "RAW_PROVIDER_PAYLOADS",
+    "DIRECT_PERSONAL_IDENTIFIERS",
+    "PRODUCTION_IDENTIFIERS"
+  ],
+  "requestSchemaVersion": "body-engine-request/1.0.0",
+  "requiredAuthenticationClaims": {
+    "allowedEnvironments": [
+      "DEVELOPMENT",
+      "LOCAL_TEST",
+      "STAGING"
+    ],
+    "authenticated": true,
+    "authorizationClassification": [
+      "TAILORMADE_SHADOW_EXPLICIT"
+    ],
+    "permission": "body-engine:shadow:execute",
+    "permittedPurpose": [
+      "SHADOW_COMPARISON"
+    ]
+  },
+  "resultSchemaVersion": "body-engine-result-v1.schema.json",
+  "taxonomyVersion": "canonical-measurement/1.0.0"
+}

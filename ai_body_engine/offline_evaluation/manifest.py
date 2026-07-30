@@ -3,10 +3,9 @@ from dataclasses import dataclass
 import hashlib, json, math, re
 from pathlib import Path
 from typing import Any
-from ai_body_engine.contracts.body_engine_result_v1 import CANONICAL_MEASUREMENTS, ContractValidationError, normalize_value, resolve_measurement_key
+from ai_body_engine.contracts.body_engine_result_v1 import CANONICAL_MEASUREMENTS, ContractValidationError, TAXONOMY_VERSION, normalize_value, resolve_measurement_key
 
 MANIFEST_VERSION="body-engine-offline-evaluation/1.0.0"
-TAXONOMY_VERSION="canonical-measurement/1.0.0"
 APPROVED_AUTHORIZATIONS={"ADMIN_APPROVED_EVALUATION_ONLY"}
 APPROVED_CONSENT={"EVALUATION_AUTHORIZED","NOT_REQUIRED_SYNTHETIC"}
 EVIDENCE_SOURCES={"MANUAL_VERIFIED","ACCEPTED_CANONICAL","PROVIDER","FIT_OUTCOME"}

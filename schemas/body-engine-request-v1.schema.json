@@ -15,7 +15,7 @@
     "sourceEvidenceFingerprint": {"type": "string"},
     "normalizedMeasurementFingerprint": {"type": "string"},
     "normalizationVersion": {"type": "string"},
-    "taxonomyVersion": {"type": "string"},
+    "taxonomyVersion": {"const": "canonical-measurement/1.0.0"},
     "measurements": {"type": "array", "items": {"type": "object"}},
     "requestFingerprint": {"pattern": "^sha256:[a-f0-9]{64}$"}
   }
