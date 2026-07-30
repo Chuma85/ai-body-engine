@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BodyEngineRequestV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestSchemaVersion", "requestId", "operatingMode", "datasetClassification", "trainingEligible", "evidenceManifestFingerprint", "evidenceManifestId", "sourceEvidenceFingerprint", "normalizedMeasurementFingerprint", "normalizationVersion", "taxonomyVersion", "measurements", "requestFingerprint"],
+  "properties": {
+    "requestSchemaVersion": {"const": "body-engine-request/1.0.0"},
+    "requestId": {"pattern": "^request:[a-f0-9]{64}$"},
+    "operatingMode": {"const": "OFFLINE_RESEARCH"},
+    "datasetClassification": {"const": "SYNTHETIC_RESEARCH"},
+    "trainingEligible": {"const": false},
+    "evidenceManifestFingerprint": {"pattern": "^sha256:[a-f0-9]{64}$"},
+    "evidenceManifestId": {"pattern": "^manifest:[a-f0-9]{64}$"},
+    "sourceEvidenceFingerprint": {"type": "string"},
+    "normalizedMeasurementFingerprint": {"type": "string"},
+    "normalizationVersion": {"type": "string"},
+    "taxonomyVersion": {"type": "string"},
+    "measurements": {"type": "array", "items": {"type": "object"}},
+    "requestFingerprint": {"pattern": "^sha256:[a-f0-9]{64}$"}
+  }
+}
