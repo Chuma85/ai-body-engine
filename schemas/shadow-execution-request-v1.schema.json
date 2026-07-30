@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://internal.ai-body-engine/contracts/shadow-execution-request-v1.schema.json",
+  "title": "ShadowExecutionRequestV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["requestId", "tailorMadeScanReference", "authorizationClassification", "permittedPurpose", "environment", "taxonomyVersion", "evidence", "requestTimestamp", "idempotencyKey"],
+  "properties": {
+    "requestId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$"},
+    "tailorMadeScanReference": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$"},
+    "authorizationClassification": {"const": "TAILORMADE_SHADOW_EXPLICIT"},
+    "permittedPurpose": {"const": "SHADOW_COMPARISON"},
+    "environment": {"enum": ["LOCAL_TEST", "DEVELOPMENT", "STAGING"]},
+    "taxonomyVersion": {"const": "canonical-measurement/1.0.0"},
+    "heightCm": {"type": "number", "minimum": 50, "maximum": 260},
+    "bodyCategory": {"type": "string", "maxLength": 64},
+    "requestTimestamp": {"type": "string", "format": "date-time"},
+    "idempotencyKey": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$"},
+    "requestedMeasurements": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "evidence": {
+      "type": "array", "minItems": 2, "maxItems": 2,
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["role", "kind", "reference", "mediaType", "sizeBytes", "width", "height", "sourceConfidence"],
+        "properties": {
+          "role": {"enum": ["FRONT", "SIDE"]},
+          "kind": {"enum": ["LOCAL_FIXTURE", "PRIVATE_SIGNED_REFERENCE", "DERIVED_FEATURES"]},
+          "reference": {"type": "string", "pattern": "^(fixture|private|derived):"},
+          "mediaType": {"enum": ["image/jpeg", "image/png", "application/vnd.body-landmarks+json"]},
+          "sizeBytes": {"type": "integer", "minimum": 1, "maximum": 12582912},
+          "width": {"type": "integer", "minimum": 1, "maximum": 8192},
+          "height": {"type": "integer", "minimum": 1, "maximum": 8192},
+          "expiresAt": {"type": "string", "format": "date-time"},
+          "integritySha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+          "sourceConfidence": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    }
+  }
+}

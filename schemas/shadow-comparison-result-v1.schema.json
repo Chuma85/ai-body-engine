@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://internal.ai-body-engine/contracts/shadow-comparison-result-v1.schema.json",
+  "title": "ShadowComparisonResultV1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["evaluationVersion", "evaluationTimestamp", "operatingMode", "customerImpact", "comparisons", "missingMeasurements", "extraMeasurements", "mappingWarnings", "taxonomyWarnings", "evidenceManifest", "comparisonFingerprint"],
+  "properties": {
+    "evaluationVersion": {"const": "shadow-comparison/1.0.0"},
+    "evaluationTimestamp": {"type": "string"},
+    "operatingMode": {"const": "OFFLINE_RESEARCH"},
+    "customerImpact": {"const": false},
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sourceKey", "canonicalKey", "providerValue", "engineValue", "absoluteDifference", "percentageDifference", "normalizedUnit", "mappingStatus", "providerConfidence", "engineConfidence", "comparisonStatus", "warnings"],
+        "properties": {"comparisonStatus": {"enum": ["MATCH", "WITHIN_TOLERANCE", "OUTSIDE_TOLERANCE", "MISSING_PROVIDER", "MISSING_ENGINE", "UNMAPPED", "AMBIGUOUS", "UNKNOWN"]}}
+      }
+    },
+    "missingMeasurements": {"type": "array", "items": {"type": "string"}},
+    "extraMeasurements": {"type": "array", "items": {"type": "string"}},
+    "mappingWarnings": {"type": "array", "items": {"type": "string"}},
+    "taxonomyWarnings": {"type": "array", "items": {"type": "string"}},
+    "comparisonFingerprint": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "evidenceManifest": {
+      "type": "object",
+      "required": ["schemaVersion", "bodyEngineVersion", "taxonomyVersion", "comparisonVersion", "datasetClassification", "timestamp", "provenance", "measurementManifest", "deterministicHash"],
+      "properties": {
+        "datasetClassification": {"const": "SYNTHETIC_RESEARCH"},
+        "deterministicHash": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+      }
+    }
+  }
+}
