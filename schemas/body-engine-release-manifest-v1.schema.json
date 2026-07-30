@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://internal.ai-body-engine/contracts/body-engine-release-manifest-v1.schema.json",
+  "title": "AI Body Engine Release Manifest V1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["manifestVersion", "engineVersion", "modelVersion", "taxonomyVersion", "contractVersion", "sourceCommit", "buildIdentifier", "modelArtifactHash", "dependencyLockHash", "inferenceConfigurationHash", "trainingDatasetLineage", "evaluationDatasetVersions", "calibrationDatasetVersion", "supportedMeasurementKeys", "unsupportedMeasurementKeys", "approvedInputRequirements", "knownLimitations", "performanceMetrics", "subgroupMetrics", "failureRates", "abstentionRates", "latencyMetrics", "securityScanStatus", "dependencyScanStatus", "reproducibilityStatus", "rollbackArtifact", "releaseRecommendation", "approvalReferences", "fixtureInference", "manifestHash"],
+  "properties": {
+    "manifestVersion": {"const": "body-engine-release-manifest/1.0.0"},
+    "engineVersion": {"type": "string"}, "modelVersion": {"type": "string"},
+    "taxonomyVersion": {"type": "string"}, "contractVersion": {"type": "string"},
+    "sourceCommit": {"type": "string", "pattern": "^[a-f0-9]{7,64}$"}, "buildIdentifier": {"type": "string"},
+    "modelArtifactHash": {"$ref": "#/$defs/hash"}, "dependencyLockHash": {"$ref": "#/$defs/hash"},
+    "inferenceConfigurationHash": {"$ref": "#/$defs/hash"},
+    "trainingDatasetLineage": {"type": "array", "minItems": 1},
+    "evaluationDatasetVersions": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "calibrationDatasetVersion": {"type": "string"},
+    "supportedMeasurementKeys": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "unsupportedMeasurementKeys": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
+    "approvedInputRequirements": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "knownLimitations": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "performanceMetrics": {"type": "object"}, "subgroupMetrics": {"type": "object"},
+    "failureRates": {"type": "object", "minProperties": 1}, "abstentionRates": {"type": "object", "minProperties": 1},
+    "latencyMetrics": {"type": "object"},
+    "securityScanStatus": {"$ref": "#/$defs/status"}, "dependencyScanStatus": {"$ref": "#/$defs/status"},
+    "reproducibilityStatus": {"$ref": "#/$defs/status"}, "rollbackArtifact": {"type": "object"},
+    "releaseRecommendation": {"enum": ["REJECTED", "INSUFFICIENT_EVIDENCE", "SHADOW_ONLY", "ASSISTED_REVIEW_CANDIDATE", "HYBRID_CANDIDATE", "PRIMARY_CANDIDATE"]},
+    "approvalReferences": {"type": "array", "items": {"type": "string"}},
+    "fixtureInference": {"type": "object"}, "manifestHash": {"$ref": "#/$defs/hash"}
+  },
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+    "status": {"enum": ["PASS", "FAIL", "NOT_RUN"]}
+  }
+}
