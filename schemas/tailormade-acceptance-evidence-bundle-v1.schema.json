@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://internal.ai-body-engine/contracts/tailormade-acceptance-evidence-bundle-v1.schema.json",
+  "title": "TailorMade Body Engine Acceptance Evidence Bundle V1",
+  "type": "object",
+  "required": ["bundleVersion", "candidateOnly", "operatingMode", "autoPromoted", "runtimeModeChanged", "deployed", "trainingEligible", "requiresTailorMadeApproval", "versions", "source", "datasetEvidence", "tailorMadeAcceptanceInput", "remainingGovernanceEvidence", "measurementScope", "inputRequirements", "knownLimitations", "metrics", "assurance", "recommendation", "validation", "approvalReferences", "bundleHash"],
+  "properties": {
+    "bundleVersion": {"const": "tailormade-body-engine-acceptance-evidence/1.0.0"},
+    "candidateOnly": {"const": true}, "operatingMode": {"const": "OFFLINE_RESEARCH"},
+    "autoPromoted": {"const": false}, "runtimeModeChanged": {"const": false},
+    "deployed": {"const": false}, "trainingEligible": {"const": false},
+    "requiresTailorMadeApproval": {"const": true}, "versions": {"type": "object"},
+    "source": {"type": "object"}, "datasetEvidence": {"type": "object"},
+    "tailorMadeAcceptanceInput": {"type": "object"},
+    "remainingGovernanceEvidence": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "measurementScope": {"type": "object"}, "inputRequirements": {"type": "array"},
+    "knownLimitations": {"type": "array"}, "metrics": {"type": "object"},
+    "assurance": {"type": "object"}, "recommendation": {"type": "object"},
+    "validation": {"type": "object"}, "approvalReferences": {"type": "array"},
+    "bundleHash": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+  },
+  "additionalProperties": false
+}
