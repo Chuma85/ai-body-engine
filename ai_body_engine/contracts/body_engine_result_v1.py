@@ -164,6 +164,15 @@ class BodyEngineResultV1:
     provenance: tuple[Provenance, ...]
     mannequin: MannequinOutput | None = None
     comparisonEvidence: tuple[ComparisonEvidence, ...] = ()
+    requestId: str = ""
+    executionId: str = ""
+    taxonomyVersion: str = "canonical-measurement/1.0.0"
+    status: str = "SUCCESS"
+    diagnostics: dict[str, Any] = field(default_factory=dict)
+    inputEvidenceSummary: dict[str, Any] = field(default_factory=dict)
+    failure: dict[str, Any] | None = None
+    canonicalEffect: bool = False
+    customerVisible: bool = False
 
     def __post_init__(self) -> None:
         if self.contractVersion != CONTRACT_VERSION:
@@ -191,10 +200,18 @@ class BodyEngineResultV1:
             raise ContractValidationError(
                 f"{self.operatingMode.value} output cannot authorize training"
             )
+        if self.operatingMode is OperatingMode.SHADOW and (
+            self.canonicalEffect or self.customerVisible or self.trainingEligible
+        ):
+            raise ContractValidationError("SHADOW output must remain comparison-only")
         assert_safe_metadata(self.to_dict())
 
     def to_dict(self) -> dict[str, Any]:
-        return _enum_values(asdict(self))
+        payload = _enum_values(asdict(self))
+        # Stable boundary names while preserving the original Python API.
+        payload["globalConfidence"] = payload["overallConfidence"]
+        payload["warnings"] = payload["qualityWarnings"]
+        return payload
 
     def to_json(self) -> str:
         return (

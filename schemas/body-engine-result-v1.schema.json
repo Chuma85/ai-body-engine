@@ -3,12 +3,20 @@
   "$id": "https://internal.ai-body-engine/contracts/body-engine-result-v1.schema.json",
   "title": "BodyEngineResultV1",
   "type": "object",
-  "required": ["contractVersion", "engineVersion", "modelVersion", "runId", "inputReference", "operatingMode", "startedAt", "completedAt", "processingDurationMs", "measurements", "overallConfidence", "qualityWarnings", "datasetClassification", "trainingEligible", "provenance"],
+  "required": ["contractVersion", "requestId", "executionId", "operatingMode", "engineVersion", "modelVersion", "taxonomyVersion", "startedAt", "completedAt", "processingDurationMs", "status", "measurements", "globalConfidence", "warnings", "diagnostics", "inputEvidenceSummary", "canonicalEffect", "customerVisible", "trainingEligible"],
   "properties": {
     "contractVersion": {"const": "body-engine-result/1.0.0"},
     "operatingMode": {"enum": ["OFFLINE_RESEARCH", "SHADOW", "ASSISTED_REVIEW", "HYBRID", "PRIMARY", "FALLBACK"]},
     "datasetClassification": {"enum": ["SYNTHETIC_RESEARCH", "INTERNAL_QA", "SANDBOX", "EVALUATION_ONLY", "APPROVED_PRODUCTION_TRAINING", "PRODUCTION_INFERENCE_NOT_TRAINING_AUTHORIZED"]},
     "trainingEligible": {"type": "boolean"},
+    "canonicalEffect": {"type": "boolean"},
+    "customerVisible": {"type": "boolean"},
+    "status": {"enum": ["SUCCESS", "FAILURE"]},
+    "failure": {"type": ["object", "null"]},
+    "diagnostics": {"type": "object"},
+    "inputEvidenceSummary": {"type": "object"},
+    "globalConfidence": {"type": "object"},
+    "warnings": {"type": "array", "items": {"type": "string"}},
     "measurements": {"type": "array", "items": {"type": "object", "required": ["canonicalKey", "displayName", "value", "unit", "status", "confidence", "confidenceBasis", "bodyRegion", "provenance", "modelVersion", "qualityWarnings", "validationStatus"]}}
   },
   "additionalProperties": true
