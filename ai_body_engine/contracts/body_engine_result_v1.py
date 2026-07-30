@@ -48,6 +48,83 @@ class ValidationStatus(str, Enum):
     REJECTED = "REJECTED"
 
 
+class EvidenceSufficiency(str, Enum):
+    SUFFICIENT = "SUFFICIENT"
+    PARTIAL = "PARTIAL"
+    INSUFFICIENT = "INSUFFICIENT"
+
+
+class DerivationMethod(str, Enum):
+    DIRECT_MODEL_ESTIMATE = "DIRECT_MODEL_ESTIMATE"
+    GEOMETRIC_DERIVATION = "GEOMETRIC_DERIVATION"
+    ANTHROPOMETRIC_DERIVATION = "ANTHROPOMETRIC_DERIVATION"
+    MULTI_MODEL_CONSENSUS = "MULTI_MODEL_CONSENSUS"
+    NOT_APPLICABLE = "NOT_APPLICABLE"
+
+
+class ReviewPriority(str, Enum):
+    ROUTINE = "ROUTINE"
+    ELEVATED = "ELEVATED"
+    REQUIRED = "REQUIRED"
+
+
+class ExplanationCode(str, Enum):
+    DIRECT_ESTIMATE = "DIRECT_ESTIMATE"
+    DERIVED_FROM_GEOMETRY = "DERIVED_FROM_GEOMETRY"
+    DERIVED_FROM_ANTHROPOMETRY = "DERIVED_FROM_ANTHROPOMETRY"
+    PARTIAL_VIEW_SUPPORT = "PARTIAL_VIEW_SUPPORT"
+    LOW_CONFIDENCE = "LOW_CONFIDENCE"
+    UNCERTAINTY_AVAILABLE = "UNCERTAINTY_AVAILABLE"
+    HUMAN_REVIEW_REQUIRED = "HUMAN_REVIEW_REQUIRED"
+    ABSTAINED = "ABSTAINED"
+
+
+class RecommendationCategory(str, Enum):
+    REVIEW_ESTIMATE = "REVIEW_ESTIMATE"
+    VERIFY_WITH_MANUAL_MEASUREMENT = "VERIFY_WITH_MANUAL_MEASUREMENT"
+    REQUEST_NEW_CAPTURE = "REQUEST_NEW_CAPTURE"
+    NO_RECOMMENDATION = "NO_RECOMMENDATION"
+
+
+class AbstainStatus(str, Enum):
+    NOT_ABSTAINED = "NOT_ABSTAINED"
+    ABSTAINED = "ABSTAINED"
+
+
+class AbstainReason(str, Enum):
+    INSUFFICIENT_IMAGE_EVIDENCE = "INSUFFICIENT_IMAGE_EVIDENCE"
+    UNSUPPORTED_MEASUREMENT = "UNSUPPORTED_MEASUREMENT"
+    OUT_OF_DISTRIBUTION_INPUT = "OUT_OF_DISTRIBUTION_INPUT"
+    TAXONOMY_MISMATCH = "TAXONOMY_MISMATCH"
+    LOW_CONFIDENCE = "LOW_CONFIDENCE"
+    MODEL_DISAGREEMENT = "MODEL_DISAGREEMENT"
+    INVALID_BODY_ORIENTATION = "INVALID_BODY_ORIENTATION"
+    QUALITY_GATE_FAILURE = "QUALITY_GATE_FAILURE"
+
+
+class InputQualityWarning(str, Enum):
+    LOW_RESOLUTION = "LOW_RESOLUTION"
+    BODY_PARTIALLY_OCCLUDED = "BODY_PARTIALLY_OCCLUDED"
+    INVALID_BODY_ORIENTATION = "INVALID_BODY_ORIENTATION"
+    INCOMPLETE_REQUIRED_VIEWS = "INCOMPLETE_REQUIRED_VIEWS"
+    QUALITY_GATE_FAILURE = "QUALITY_GATE_FAILURE"
+
+
+class CalibrationMethod(str, Enum):
+    ISOTONIC_REGRESSION = "ISOTONIC_REGRESSION"
+    PLATT_SCALING = "PLATT_SCALING"
+    TEMPERATURE_SCALING = "TEMPERATURE_SCALING"
+    EMPIRICAL_COVERAGE = "EMPIRICAL_COVERAGE"
+
+
+class CalibrationLimitation(str, Enum):
+    SYNTHETIC_ONLY = "SYNTHETIC_ONLY"
+    LIMITED_BODY_SHAPE_COVERAGE = "LIMITED_BODY_SHAPE_COVERAGE"
+    LIMITED_CAPTURE_DEVICE_COVERAGE = "LIMITED_CAPTURE_DEVICE_COVERAGE"
+    LIMITED_POSE_COVERAGE = "LIMITED_POSE_COVERAGE"
+    MEASUREMENT_SPECIFIC_ONLY = "MEASUREMENT_SPECIFIC_ONLY"
+
+
 @dataclass(frozen=True)
 class Provenance:
     sourceType: str
@@ -93,6 +170,108 @@ class UncertaintyRange:
 
 
 @dataclass(frozen=True)
+class CalibratedConfidence:
+    score: float
+    level: str
+    calibrated: bool
+    calibrationMetadataVersion: str | None = None
+
+    def __post_init__(self) -> None:
+        if not math.isfinite(self.score) or not 0 <= self.score <= 1:
+            raise ContractValidationError(
+                "calibrated confidence score must be between 0 and 1"
+            )
+        expected = (
+            "HIGH" if self.score >= 0.85 else "MEDIUM" if self.score >= 0.6 else "LOW"
+        )
+        if self.level != expected:
+            raise ContractValidationError(
+                "calibrated confidence level must match score"
+            )
+        if self.calibrated != bool(self.calibrationMetadataVersion):
+            raise ContractValidationError(
+                "calibrated confidence requires calibration metadata; uncalibrated confidence must not reference it"
+            )
+
+
+@dataclass(frozen=True)
+class ModelTaxonomyProvenance:
+    modelVersion: str
+    taxonomyVersion: str
+
+    def __post_init__(self) -> None:
+        if not self.modelVersion or not self.taxonomyVersion:
+            raise ContractValidationError("model and taxonomy provenance are required")
+
+
+@dataclass(frozen=True)
+class MeasurementDecisionSupport:
+    calibratedConfidence: CalibratedConfidence
+    evidenceSufficiency: EvidenceSufficiency
+    derivationMethod: DerivationMethod
+    inputQualityWarnings: tuple[InputQualityWarning, ...]
+    reviewPriority: ReviewPriority
+    explanationCodes: tuple[ExplanationCode, ...]
+    recommendationCategory: RecommendationCategory
+    abstainStatus: AbstainStatus
+    abstainReason: AbstainReason | None
+    provenance: ModelTaxonomyProvenance
+    expectedUncertainty: UncertaintyRange | None = None
+
+    def __post_init__(self) -> None:
+        abstained = self.abstainStatus is AbstainStatus.ABSTAINED
+        if abstained != (self.abstainReason is not None):
+            raise ContractValidationError("abstention status and reason must agree")
+        if abstained and (
+            ExplanationCode.ABSTAINED not in self.explanationCodes
+            or self.recommendationCategory is RecommendationCategory.REVIEW_ESTIMATE
+        ):
+            raise ContractValidationError(
+                "abstained output requires a bounded abstention explanation"
+            )
+        if not self.explanationCodes:
+            raise ContractValidationError(
+                "at least one structured explanation code is required"
+            )
+
+
+@dataclass(frozen=True)
+class CalibrationMetadata:
+    schemaVersion: str
+    calibrationDatasetVersion: str
+    approvedEvaluationSet: bool
+    calibrationMethod: CalibrationMethod
+    calibrationDate: str
+    applicableModelVersion: str
+    applicableMeasurementKeys: tuple[str, ...]
+    knownLimitations: tuple[CalibrationLimitation, ...]
+
+    def __post_init__(self) -> None:
+        if not re.fullmatch(r"calibration-metadata/\d+\.\d+\.\d+", self.schemaVersion):
+            raise ContractValidationError("invalid calibration metadata version")
+        if not self.approvedEvaluationSet:
+            raise ContractValidationError(
+                "calibration requires an approved evaluation set"
+            )
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", self.calibrationDate):
+            raise ContractValidationError("calibration date must use YYYY-MM-DD")
+        if not self.calibrationDatasetVersion or not self.applicableModelVersion:
+            raise ContractValidationError(
+                "calibration dataset and model versions are required"
+            )
+        if not self.applicableMeasurementKeys or not self.knownLimitations:
+            raise ContractValidationError(
+                "calibration scope and known limitations are required"
+            )
+        if any(
+            key not in CANONICAL_MEASUREMENTS for key in self.applicableMeasurementKeys
+        ):
+            raise ContractValidationError(
+                "calibration metadata contains an unsupported measurement key"
+            )
+
+
+@dataclass(frozen=True)
 class Measurement:
     canonicalKey: str
     displayName: str
@@ -107,6 +286,7 @@ class Measurement:
     qualityWarnings: tuple[str, ...]
     validationStatus: ValidationStatus
     uncertaintyRange: UncertaintyRange | None = None
+    decisionSupport: MeasurementDecisionSupport | None = None
 
     def __post_init__(self) -> None:
         definition = CANONICAL_MEASUREMENTS.get(self.canonicalKey)
@@ -124,6 +304,32 @@ class Measurement:
             raise ContractValidationError(
                 "measurement requires finite value, provenance, and confidence basis"
             )
+        if self.decisionSupport is not None:
+            if self.decisionSupport.provenance.modelVersion != self.modelVersion:
+                raise ContractValidationError("measurement model provenance mismatch")
+            if self.decisionSupport.expectedUncertainty != self.uncertaintyRange:
+                raise ContractValidationError(
+                    "decision-support uncertainty must match measurement uncertainty"
+                )
+            method = self.decisionSupport.derivationMethod
+            abstained = self.decisionSupport.abstainStatus is AbstainStatus.ABSTAINED
+            if not abstained and (
+                (
+                    self.status is MeasurementStatus.DIRECT
+                    and method is not DerivationMethod.DIRECT_MODEL_ESTIMATE
+                )
+                or (
+                    self.status is MeasurementStatus.DERIVED
+                    and method
+                    in {
+                        DerivationMethod.DIRECT_MODEL_ESTIMATE,
+                        DerivationMethod.NOT_APPLICABLE,
+                    }
+                )
+            ):
+                raise ContractValidationError(
+                    "direct or derived status must match derivation method"
+                )
 
 
 @dataclass(frozen=True)
@@ -173,6 +379,8 @@ class BodyEngineResultV1:
     failure: dict[str, Any] | None = None
     canonicalEffect: bool = False
     customerVisible: bool = False
+    requiresHumanDecision: bool = True
+    calibrationMetadata: tuple[CalibrationMetadata, ...] = ()
 
     def __post_init__(self) -> None:
         if self.contractVersion != CONTRACT_VERSION:
@@ -204,6 +412,47 @@ class BodyEngineResultV1:
             self.canonicalEffect or self.customerVisible or self.trainingEligible
         ):
             raise ContractValidationError("SHADOW output must remain comparison-only")
+        if self.operatingMode is OperatingMode.ASSISTED_REVIEW and (
+            self.canonicalEffect
+            or not self.requiresHumanDecision
+            or self.customerVisible
+            or self.trainingEligible
+        ):
+            raise ContractValidationError(
+                "ASSISTED_REVIEW output must remain non-canonical, human-decided, non-customer-visible, and training-ineligible"
+            )
+        calibration_by_version = {
+            metadata.schemaVersion: metadata for metadata in self.calibrationMetadata
+        }
+        if len(calibration_by_version) != len(self.calibrationMetadata):
+            raise ContractValidationError(
+                "calibration metadata versions must be unique"
+            )
+        for measurement in self.measurements:
+            support = measurement.decisionSupport
+            if support is None:
+                continue
+            if support.provenance.taxonomyVersion != self.taxonomyVersion:
+                raise ContractValidationError(
+                    "measurement taxonomy provenance mismatch"
+                )
+            calibrated = support.calibratedConfidence
+            if calibrated.calibrated:
+                metadata = calibration_by_version.get(
+                    calibrated.calibrationMetadataVersion
+                )
+                if metadata is None:
+                    raise ContractValidationError(
+                        "calibrated confidence has no matching metadata"
+                    )
+                if (
+                    metadata.applicableModelVersion != measurement.modelVersion
+                    or measurement.canonicalKey
+                    not in metadata.applicableMeasurementKeys
+                ):
+                    raise ContractValidationError(
+                        "calibration does not apply to this model and measurement"
+                    )
         assert_safe_metadata(self.to_dict())
 
     def to_dict(self) -> dict[str, Any]:

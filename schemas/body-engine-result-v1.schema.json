@@ -3,13 +3,14 @@
   "$id": "https://internal.ai-body-engine/contracts/body-engine-result-v1.schema.json",
   "title": "BodyEngineResultV1",
   "type": "object",
-  "required": ["contractVersion", "requestId", "executionId", "operatingMode", "engineVersion", "modelVersion", "taxonomyVersion", "startedAt", "completedAt", "processingDurationMs", "status", "measurements", "globalConfidence", "warnings", "diagnostics", "inputEvidenceSummary", "canonicalEffect", "customerVisible", "trainingEligible"],
+  "required": ["contractVersion", "requestId", "executionId", "operatingMode", "engineVersion", "modelVersion", "taxonomyVersion", "startedAt", "completedAt", "processingDurationMs", "status", "measurements", "globalConfidence", "warnings", "diagnostics", "inputEvidenceSummary", "canonicalEffect", "requiresHumanDecision", "customerVisible", "trainingEligible", "calibrationMetadata"],
   "properties": {
     "contractVersion": {"const": "body-engine-result/1.0.0"},
     "operatingMode": {"enum": ["OFFLINE_RESEARCH", "SHADOW", "ASSISTED_REVIEW", "HYBRID", "PRIMARY", "FALLBACK"]},
     "datasetClassification": {"enum": ["SYNTHETIC_RESEARCH", "INTERNAL_QA", "SANDBOX", "EVALUATION_ONLY", "APPROVED_PRODUCTION_TRAINING", "PRODUCTION_INFERENCE_NOT_TRAINING_AUTHORIZED"]},
     "trainingEligible": {"type": "boolean"},
     "canonicalEffect": {"type": "boolean"},
+    "requiresHumanDecision": {"type": "boolean"},
     "customerVisible": {"type": "boolean"},
     "status": {"enum": ["SUCCESS", "FAILURE"]},
     "failure": {"type": ["object", "null"]},
@@ -17,7 +18,50 @@
     "inputEvidenceSummary": {"type": "object"},
     "globalConfidence": {"type": "object"},
     "warnings": {"type": "array", "items": {"type": "string"}},
-    "measurements": {"type": "array", "items": {"type": "object", "required": ["canonicalKey", "displayName", "value", "unit", "status", "confidence", "confidenceBasis", "bodyRegion", "provenance", "modelVersion", "qualityWarnings", "validationStatus"]}}
+    "calibrationMetadata": {"type": "array", "items": {"$ref": "#/$defs/calibrationMetadata"}},
+    "measurements": {"type": "array", "items": {"$ref": "#/$defs/measurement"}}
+  },
+  "$defs": {
+    "measurement": {
+      "type": "object",
+      "required": ["canonicalKey", "displayName", "value", "unit", "status", "confidence", "confidenceBasis", "bodyRegion", "provenance", "modelVersion", "qualityWarnings", "validationStatus", "decisionSupport"],
+      "properties": {"decisionSupport": {"anyOf": [{"$ref": "#/$defs/decisionSupport"}, {"type": "null"}]}}
+    },
+    "decisionSupport": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["calibratedConfidence", "evidenceSufficiency", "derivationMethod", "inputQualityWarnings", "reviewPriority", "explanationCodes", "recommendationCategory", "abstainStatus", "abstainReason", "provenance", "expectedUncertainty"],
+      "properties": {
+        "calibratedConfidence": {"$ref": "#/$defs/calibratedConfidence"},
+        "evidenceSufficiency": {"enum": ["SUFFICIENT", "PARTIAL", "INSUFFICIENT"]},
+        "derivationMethod": {"enum": ["DIRECT_MODEL_ESTIMATE", "GEOMETRIC_DERIVATION", "ANTHROPOMETRIC_DERIVATION", "MULTI_MODEL_CONSENSUS", "NOT_APPLICABLE"]},
+        "inputQualityWarnings": {"type": "array", "items": {"enum": ["LOW_RESOLUTION", "BODY_PARTIALLY_OCCLUDED", "INVALID_BODY_ORIENTATION", "INCOMPLETE_REQUIRED_VIEWS", "QUALITY_GATE_FAILURE"]}},
+        "reviewPriority": {"enum": ["ROUTINE", "ELEVATED", "REQUIRED"]},
+        "explanationCodes": {"type": "array", "minItems": 1, "items": {"enum": ["DIRECT_ESTIMATE", "DERIVED_FROM_GEOMETRY", "DERIVED_FROM_ANTHROPOMETRY", "PARTIAL_VIEW_SUPPORT", "LOW_CONFIDENCE", "UNCERTAINTY_AVAILABLE", "HUMAN_REVIEW_REQUIRED", "ABSTAINED"]}},
+        "recommendationCategory": {"enum": ["REVIEW_ESTIMATE", "VERIFY_WITH_MANUAL_MEASUREMENT", "REQUEST_NEW_CAPTURE", "NO_RECOMMENDATION"]},
+        "abstainStatus": {"enum": ["NOT_ABSTAINED", "ABSTAINED"]},
+        "abstainReason": {"type": ["string", "null"], "enum": [null, "INSUFFICIENT_IMAGE_EVIDENCE", "UNSUPPORTED_MEASUREMENT", "OUT_OF_DISTRIBUTION_INPUT", "TAXONOMY_MISMATCH", "LOW_CONFIDENCE", "MODEL_DISAGREEMENT", "INVALID_BODY_ORIENTATION", "QUALITY_GATE_FAILURE"]},
+        "provenance": {"type": "object", "additionalProperties": false, "required": ["modelVersion", "taxonomyVersion"], "properties": {"modelVersion": {"type": "string"}, "taxonomyVersion": {"type": "string"}}},
+        "expectedUncertainty": {"type": ["object", "null"]}
+      }
+    },
+    "calibratedConfidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["score", "level", "calibrated", "calibrationMetadataVersion"],
+      "properties": {"score": {"type": "number", "minimum": 0, "maximum": 1}, "level": {"enum": ["LOW", "MEDIUM", "HIGH"]}, "calibrated": {"type": "boolean"}, "calibrationMetadataVersion": {"type": ["string", "null"]}}
+    },
+    "calibrationMetadata": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "calibrationDatasetVersion", "approvedEvaluationSet", "calibrationMethod", "calibrationDate", "applicableModelVersion", "applicableMeasurementKeys", "knownLimitations"],
+      "properties": {
+        "schemaVersion": {"pattern": "^calibration-metadata/[0-9]+\\.[0-9]+\\.[0-9]+$"},
+        "calibrationDatasetVersion": {"type": "string"}, "approvedEvaluationSet": {"const": true},
+        "calibrationMethod": {"enum": ["ISOTONIC_REGRESSION", "PLATT_SCALING", "TEMPERATURE_SCALING", "EMPIRICAL_COVERAGE"]},
+        "calibrationDate": {"type": "string", "format": "date"}, "applicableModelVersion": {"type": "string"},
+        "applicableMeasurementKeys": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "knownLimitations": {"type": "array", "minItems": 1, "items": {"enum": ["SYNTHETIC_ONLY", "LIMITED_BODY_SHAPE_COVERAGE", "LIMITED_CAPTURE_DEVICE_COVERAGE", "LIMITED_POSE_COVERAGE", "MEASUREMENT_SPECIFIC_ONLY"]}}
+      }
+    }
   },
   "additionalProperties": true
 }
