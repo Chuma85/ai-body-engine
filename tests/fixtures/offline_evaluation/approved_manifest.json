@@ -1,0 +1,26 @@
+{
+  "manifestVersion": "body-engine-offline-evaluation/1.0.0",
+  "datasetVersion": "fixture-dataset-v1",
+  "taxonomyVersion": "canonical-measurement/1.0.0",
+  "authorizationClassification": "ADMIN_APPROVED_EVALUATION_ONLY",
+  "consentClassification": "NOT_REQUIRED_SYNTHETIC",
+  "measurementDefinitions": [
+    {"canonicalKey": "CHEST", "unit": "CM", "bodyRegion": "TORSO", "definitionId": "chest-circumference-v1"},
+    {"canonicalKey": "WAIST", "unit": "CM", "bodyRegion": "WAIST_HIP", "definitionId": "waist-circumference-v1"}
+  ],
+  "evidenceSourceClassifications": ["MANUAL_VERIFIED", "PROVIDER", "FIT_OUTCOME"],
+  "engineDatasets": [
+    {"engineVersion": "engine-v1", "modelVersion": "model-v1", "cases": [
+      {"caseKey": "case-001", "subjectLineageKey": "lineage-001", "group": "EVALUATION", "approvedReferences": [{"canonicalKey": "CHEST", "value": 100, "unit": "CM", "source": "MANUAL_VERIFIED", "confidence": 1.0, "definitionId": "chest-circumference-v1"}, {"canonicalKey": "WAIST", "value": 82, "unit": "CM", "source": "PROVIDER", "confidence": 0.9, "definitionId": "waist-circumference-v1"}], "predictions": [{"canonicalKey": "CHEST", "value": 102, "unit": "CM", "confidence": 0.9, "definitionId": "chest-circumference-v1"}, {"canonicalKey": "WAIST", "value": 82.5, "unit": "CM", "confidence": 0.8, "definitionId": "waist-circumference-v1"}], "garmentContext": {"garmentCategory": "SHIRT", "fabricStretchCategory": "LOW_STRETCH", "intendedFit": "REGULAR"}, "fitOutcomes": [{"version": "fit-v1", "measurementKey": "CHEST", "label": "ALTERED", "attributedCause": "PATTERN", "outcome": "DELIVERED", "alterationAmountCm": 1.0}], "exclusions": [], "provenanceHashes": ["sha256:1111111111111111111111111111111111111111111111111111111111111111"], "bodyRange": {"heightBand": "MEDIUM", "bodyRangeBand": "MID_RANGE"}},
+      {"caseKey": "case-train-001", "subjectLineageKey": "lineage-train-001", "group": "TRAIN", "approvedReferences": [], "predictions": [], "garmentContext": {}, "fitOutcomes": [], "exclusions": ["TRAIN_GROUP_NOT_EVALUATED"], "provenanceHashes": ["sha256:2222222222222222222222222222222222222222222222222222222222222222"], "bodyRange": {}}
+    ]},
+    {"engineVersion": "engine-v2", "modelVersion": "model-v2", "cases": [
+      {"caseKey": "case-001", "subjectLineageKey": "lineage-001", "group": "EVALUATION", "approvedReferences": [{"canonicalKey": "CHEST", "value": 39.37007874, "unit": "IN", "source": "MANUAL_VERIFIED", "confidence": 1.0, "definitionId": "chest-circumference-v1"}, {"canonicalKey": "WAIST", "value": 82, "unit": "CM", "source": "PROVIDER", "confidence": 0.9, "definitionId": "waist-circumference-v1"}], "predictions": [{"canonicalKey": "CHEST", "value": 101, "unit": "CM", "confidence": 0.95, "definitionId": "chest-circumference-v1"}, {"canonicalKey": "WAIST", "value": null, "unit": "CM", "confidence": 0.4, "definitionId": "waist-circumference-v1"}], "garmentContext": {"garmentCategory": "SHIRT", "fabricStretchCategory": "LOW_STRETCH", "intendedFit": "REGULAR"}, "fitOutcomes": [{"version": "fit-v1", "measurementKey": "CHEST", "label": "ALTERED", "attributedCause": "FABRIC_BEHAVIOUR", "outcome": "DELIVERED", "alterationAmountCm": 1.0}], "exclusions": [], "provenanceHashes": ["sha256:3333333333333333333333333333333333333333333333333333333333333333"], "bodyRange": {"heightBand": "MEDIUM", "bodyRangeBand": "MID_RANGE"}},
+      {"caseKey": "case-train-001", "subjectLineageKey": "lineage-train-001", "group": "TRAIN", "approvedReferences": [], "predictions": [], "garmentContext": {}, "fitOutcomes": [], "exclusions": ["TRAIN_GROUP_NOT_EVALUATED"], "provenanceHashes": ["sha256:4444444444444444444444444444444444444444444444444444444444444444"], "bodyRange": {}}
+    ]}
+  ],
+  "exclusions": ["NO_PHOTOGRAPHS", "NO_DIRECT_IDENTIFIERS"],
+  "provenanceHashes": ["sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],
+  "approvedByReference": "admin-approval-fixture-v1",
+  "integrityHash": "sha256:4279eefecd846a7934d57cbde2c72d6376c1568336555ce7b3cf167c2c0a77e9"
+}
