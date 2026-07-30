@@ -4,6 +4,9 @@
       "dataset_id": "gender_measurement_schema_v1",
       "schema_version": "gender_measurement_schema_v1",
       "status": "schema_registered",
+      "classification": "SYNTHETIC_RESEARCH",
+      "training_eligible": false,
+      "training_eligibility_basis": "default_closed_no_approved_dataset_manifest",
       "profile_types": [
         "male",
         "female",
