@@ -4,7 +4,7 @@
   "title": "ShadowExecutionRequestV1",
   "type": "object",
   "additionalProperties": false,
-  "required": ["requestId", "tailorMadeScanReference", "authorizationClassification", "permittedPurpose", "environment", "taxonomyVersion", "evidence", "requestTimestamp", "idempotencyKey"],
+  "required": ["requestId", "tailorMadeScanReference", "authorizationClassification", "permittedPurpose", "environment", "taxonomyVersion", "evidence", "evidenceVersion", "requestTimestamp", "idempotencyKey"],
   "properties": {
     "requestId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$"},
     "tailorMadeScanReference": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$"},
@@ -12,6 +12,7 @@
     "permittedPurpose": {"const": "SHADOW_COMPARISON"},
     "environment": {"enum": ["LOCAL_TEST", "DEVELOPMENT", "STAGING"]},
     "taxonomyVersion": {"const": "canonical-measurement/1.0.0"},
+    "evidenceVersion": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$"},
     "heightCm": {"type": "number", "minimum": 50, "maximum": 260},
     "bodyCategory": {"type": "string", "maxLength": 64},
     "requestTimestamp": {"type": "string", "format": "date-time"},

@@ -21,7 +21,7 @@
     "runtimeModeChanged": false,
     "trainingEligible": false
   },
-  "compatibilityHash": "sha256:e8e187959794917d148366b699c6fb456510c313c440591affd4fbe6c957f3fe",
+  "compatibilityHash": "sha256:b255624776f1b2448fcfe081aff088300f07ec63713cbbae16e43733cd4e3e6b",
   "compatibilityVersion": "tailormade-body-engine-compatibility/1.0.0",
   "contractVersion": "body-engine-result/1.0.0",
   "declaredOperatingModes": [
@@ -62,9 +62,13 @@
   ],
   "idempotency": {
     "changedReplay": "REJECTED",
+    "evidenceVersionRequired": true,
     "keyFormat": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$",
+    "maximumRetryWindowSeconds": 3600,
     "required": true,
-    "scope": "AUTHENTICATED_CALLER_AND_KEY"
+    "retentionSeconds": 86400,
+    "scope": "AUTHENTICATED_CALLER_TENANT_ACCOUNT_AND_KEY",
+    "transportSchemaVersion": "shadow-execution-request/1.1.0"
   },
   "privacyExclusions": [
     "CREDENTIALS",

@@ -16,6 +16,9 @@ from ai_body_engine.service.shadow_boundary import (
     ALLOWED_ENVIRONMENTS,
     ALLOWED_PURPOSE,
     FailureCategory,
+    IDEMPOTENCY_RETENTION_SECONDS,
+    MAX_SUPPORTED_RETRY_WINDOW_SECONDS,
+    TRANSPORT_SCHEMA_VERSION,
 )
 from ai_body_engine.shadow.manifest import REQUEST_SCHEMA_VERSION
 
@@ -78,8 +81,12 @@ def compatibility_payload() -> dict[str, Any]:
         "idempotency": {
             "required": True,
             "keyFormat": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$",
-            "scope": "AUTHENTICATED_CALLER_AND_KEY",
+            "scope": "AUTHENTICATED_CALLER_TENANT_ACCOUNT_AND_KEY",
             "changedReplay": "REJECTED",
+            "transportSchemaVersion": TRANSPORT_SCHEMA_VERSION,
+            "retentionSeconds": IDEMPOTENCY_RETENTION_SECONDS,
+            "maximumRetryWindowSeconds": MAX_SUPPORTED_RETRY_WINDOW_SECONDS,
+            "evidenceVersionRequired": True,
         },
         "authority": {
             "canonicalEffect": False,

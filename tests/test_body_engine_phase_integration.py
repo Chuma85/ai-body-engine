@@ -66,6 +66,7 @@ def test_incompatible_taxonomy_and_release_contracts_fail_closed():
         "permittedPurpose": "SHADOW_COMPARISON",
         "environment": "LOCAL_TEST",
         "taxonomyVersion": "incompatible-taxonomy/2.0.0",
+        "evidenceVersion": "normalized-evidence:1",
         "evidence": [],
         "requestTimestamp": datetime.now(timezone.utc).isoformat(),
         "idempotencyKey": "idem:integration",
