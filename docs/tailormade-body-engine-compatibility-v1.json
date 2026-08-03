@@ -21,7 +21,7 @@
     "runtimeModeChanged": false,
     "trainingEligible": false
   },
-  "compatibilityHash": "sha256:b255624776f1b2448fcfe081aff088300f07ec63713cbbae16e43733cd4e3e6b",
+  "compatibilityHash": "sha256:6b4aec9e4082ffbd04082f9f57dab36530c5de0278ef23fc2f59b140c7808c58",
   "compatibilityVersion": "tailormade-body-engine-compatibility/1.0.0",
   "contractVersion": "body-engine-result/1.0.0",
   "declaredOperatingModes": [
@@ -61,13 +61,18 @@
     "INVALID_REQUEST"
   ],
   "idempotency": {
+    "attempts": "DISTINCT_APPEND_ONLY_CHILDREN",
     "changedReplay": "REJECTED",
+    "cleanupBoundaryEnabled": false,
     "evidenceVersionRequired": true,
     "keyFormat": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,127}$",
+    "logicalExecution": "ONE_PER_SCOPE_AND_KEY_DURING_RETENTION",
     "maximumRetryWindowSeconds": 3600,
     "required": true,
+    "resultCorrelation": "STABLE_EXECUTION_ID_ACROSS_REPLAY_AND_RETRY",
     "retentionSeconds": 86400,
     "scope": "AUTHENTICATED_CALLER_TENANT_ACCOUNT_AND_KEY",
+    "storage": "DURABLE_DATABASE_ATOMIC_UNIQUE_SCOPE",
     "transportSchemaVersion": "shadow-execution-request/1.1.0"
   },
   "privacyExclusions": [
@@ -82,6 +87,14 @@
     "DIRECT_PERSONAL_IDENTIFIERS",
     "PRODUCTION_IDENTIFIERS"
   ],
+  "privateTransport": {
+    "enabledByDefault": false,
+    "endToEndReady": false,
+    "implemented": true,
+    "pairedLocalVerificationReady": false,
+    "providerConfigured": false,
+    "routeConfigured": false
+  },
   "requestSchemaVersion": "body-engine-request/1.0.0",
   "requiredAuthenticationClaims": {
     "allowedEnvironments": [
@@ -93,10 +106,13 @@
     "authorizationClassification": [
       "TAILORMADE_SHADOW_EXPLICIT"
     ],
+    "callerTenantAccountSource": "VERIFIED_IDENTITY_ONLY",
+    "expiryRequired": true,
     "permission": "body-engine:shadow:execute",
     "permittedPurpose": [
       "SHADOW_COMPARISON"
-    ]
+    ],
+    "verification": "PROVIDER_INDEPENDENT_OUT_OF_BAND_CREDENTIAL_VERIFIER"
   },
   "resultSchemaVersion": "body-engine-result-v1.schema.json",
   "taxonomyVersion": "canonical-measurement/1.0.0"

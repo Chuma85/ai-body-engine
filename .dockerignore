@@ -7,7 +7,11 @@ venv
 **/__pycache__
 .pytest_cache
 .pytest-tmp
+.mypy_cache
+.ruff_cache
 .tmp
+.agents
+.codex
 node_modules
 build
 dist

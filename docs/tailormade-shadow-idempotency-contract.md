@@ -1,8 +1,9 @@
 # TailorMade / AI Body Engine idempotency boundary
 
-This document verifies the local, disabled-by-default boundary paired with TailorMade
-commit `e181227c1612d11ac04a489e15e181e788ad1612`. It does not authorize a deployment or
-a private adapter.
+This document verifies the local, disabled-by-default server boundary against the
+matching caller implementation observed read-only at TailorMade commit
+`2b954c79a1f48a74e97e17fcfb4dd8e1f8ed7ef8`. It does not authorize deployment,
+credentials, a public route, or remote execution.
 
 ## Distinct identities
 
@@ -38,21 +39,22 @@ validated before lookup. The fingerprint itself reveals no source fields.
 
 ## Replay, retry, and retention
 
-The local store scopes a client key by authenticated caller, tenant, and account.
+The durable database store scopes a client key by authenticated caller, tenant, and account.
 A matching replay returns the committed result. A changed semantic payload, evidence
 identity, or evidence version under that scoped key returns `409 REPLAYED_REQUEST`.
 Different authorized scopes cannot retrieve or infer one another's entry. Creation,
 execution, and result publication are serialized atomically in the local boundary, so
-concurrent duplicates produce one logical execution and one first attempt.
+concurrent duplicates produce one logical execution and one first attempt; an in-flight
+replay returns stable pending correlation instead of starting duplicate work.
 
 Deterministic failures are retained and replayed. A retryable (`5xx`) boundary failure
 retains the same execution and creates the next explicit processing attempt. A caller
 that times out must retry/lookup with the same scoped key; it must not invent another
-execution. Local records are retained for 86,400 seconds, exceeding the declared
-3,600-second maximum retry window. Cleanup is lazy on access. After expiry the key is
-treated as a new request and receives a new execution ID. This in-memory guarantee is
-only for local synthetic execution; durable atomic storage remains a prerequisite for
-any deployed adapter.
+execution. Records are retained for 86,400 seconds, exceeding the declared 3,600-second
+maximum retry window. Cleanup is lazy and transactionally performed on scoped access;
+the maintenance boundary remains disabled. After expiry the key is treated as a new
+request and receives a new execution ID. SQLite provides disposable local validation
+and the additive PostgreSQL DDL defines the production-family schema without applying it.
 
 ## Compatibility map
 
@@ -69,10 +71,10 @@ any deployed adapter.
 | Attempt number | AI Body Engine local store / TailorMade adapter attempts | positive integer under execution | append-only; not in result | none |
 | Result correlation | AI Body Engine result -> TailorMade adapter | `requestId`, `executionId`, `runId`, input reference, versions | immutable; yes | opaque references only |
 
-TailorMade commit `e181227c...` is structurally compatible with these distinctions:
-its unique logical fingerprint and child-attempt constraint do not depend on the AI
-Body Engine transport hash. A remote integration is **not** cleared by this review:
-TailorMade's current `tailormade-evidence-request/1.0.0` and AI Body Engine's authenticated
-`shadow-execution-request/1.1.0` are different wire schemas, and the private adapter is
-intentionally unimplemented. Stage 3 database rehearsal may resume only as a local
-TailorMade migration rehearsal; it must not invoke the adapter or a remote service.
+TailorMade commit `2b954c7...` implements matching caller verification, canonical
+fingerprinting, durable scoped claims, retry attempts, and loopback-only HTTP controls.
+The server implementation is ready for TailorMade compatibility work, but paired local
+verification remains blocked until TailorMade pins this regenerated artifact and aligns
+its wire request/result validation. End-to-end or remote readiness is **not** cleared:
+no endpoint, credential, identity provider, deployment, or production configuration
+exists, and all restricted operating modes remain disabled.

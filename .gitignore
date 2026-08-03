@@ -15,6 +15,7 @@ dist/
 *service-account*.json
 *service_account*.json
 *.sql
+!schemas/migrations/*.sql
 *.sql.gz
 *.dump
 *.dump.gz
